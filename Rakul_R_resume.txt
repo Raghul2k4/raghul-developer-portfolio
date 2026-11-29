@@ -1,0 +1,46 @@
+RAKUL R
+AI DEVELOPER
+Nazareth, Tamil Nadu | +91 9514431620 | rameshraghul75@gmail.com
+LinkedIn | GitHub | Portfolio
+
+PROFESSIONAL SUMMARY
+Aspiring AI Developer with project experience in Python-based backend development, large language
+model (LLM) integration, and retrieval-augmented generation (RAG) concepts. Familiar with FastAPI,
+database-connected AI workflows, and evaluating LLMs for question-answering tasks. Interested in
+practical AI applications for information retrieval and automation.
+
+TECHNICAL SKILLS
+AI & LLM: Generative AI fundamentals, LLM integration, RAG concepts, prompt design, LLM-based
+question answering
+Languages & Frameworks: Python, JavaScript, FastAPI, React.js
+Databases & APIs: MongoDB, REST APIs, database integration, JWT authentication Tools: Git, GitHub,
+VS Code, Postman
+
+PROJECTS
+RAG Chatbot / Database Question-Answering
+• Worked on a RAG chatbot workflow designed to provide responses grounded in relevant information.
+• Explored FastAPI integration with database-backed retrieval for AI-powered question answering.
+• Compared LLMs, including Llama 3.1 8B, for response quality and speed.
+
+Real-Time Chat Application
+• Built a real-time messaging application with JWT authentication, live message updates, and
+user-presence indicators using Socket.IO.
+
+P2P Media Platform
+• Developed a peer-to-peer media-sharing platform with blockchain-based user authentication and
+frontend media upload/download workflows.
+
+EXPERIENCE
+Software Development Intern | Feathers Software & Technology, Nagercoil
+• Developed web application features, integrated frontend and backend services, implemented REST
+APIs, and collaborated on performance and usability improvements.
+• Participated in code reviews and applied practices for clean, maintainable code.
+
+EDUCATION
+B.E., Computer Science and Engineering | 2022–2026 (Expected)
+Satyam College of Engineering and Technology, Anna University | Nagercoil, Tamil Nadu
+
+CERTIFICATION & LANGUAGES
+Certification: Python Certification — Kalvi Institution | Languages: Tamil (Native), English (Fluent)
+
+
