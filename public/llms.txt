@@ -1,0 +1,26 @@
+# Rakul R (raghul2k4) — AI Developer in Nazareth, Tamil Nadu
+
+> Portfolio of Rakul R (online handle: raghul2k4), an AI developer based in Nazareth, Tamil Nadu, India, building retrieval-augmented (RAG) systems, FastAPI backends and real-time applications. Currently AI Developer Intern at Entrans Technologies.
+
+## About
+
+- Name: Rakul R (raghul2k4)
+- Role: AI Developer / AI Developer Intern at Entrans Technologies
+- Location: Nazareth, Tamil Nadu, India
+- Skills: Python, FastAPI, LLM integration, RAG, prompt design, JavaScript, React.js, Socket.IO, JWT authentication, MongoDB, Git, GitHub, Postman
+- Education: B.E. Computer Science and Engineering, Satyam College of Engineering and Technology (Anna University), 2022–2026 (expected)
+- Contact: rameshraghul75@gmail.com, +91 9514431620
+
+## Selected work
+
+- Database Question-Answering Bot: retrieval-augmented answers over stored records, served through a FastAPI backend (Llama 3.1 8B evaluated).
+- Chatify: real-time messaging with JWT authentication and Socket.IO. Live demo: https://chatify-buy5.onrender.com
+- P2P Media Platform: peer-to-peer media transfer with blockchain-based identity.
+- CRM Automation with AI: LLM step inside an automated CRM workflow.
+- JD Grand Hall: https://jdgrandhall.netlify.app/ — freelance venue website for a marriage hall in Nazareth.
+- Sri Saraswathi Hotel: https://srisraswathihotel.netlify.app/ — menu-first restaurant website.
+
+## Links
+
+- Portfolio: https://raghul2k4-portfolio.netlify.app/
+- Résumé (PDF): https://raghul2k4-portfolio.netlify.app/resume.pdf

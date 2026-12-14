@@ -1,35 +1,41 @@
 import { MotionConfig } from 'framer-motion'
+import { useEffect } from 'react'
 import About from './components/About'
-import Capabilities from './components/Capabilities'
 import Contact from './components/Contact'
 import Experience from './components/Experience'
 import Footer from './components/Footer'
+import Header from './components/Header'
 import Hero from './components/Hero'
-import SiteHeader from './components/SiteHeader'
-import Ticker from './components/Ticker'
+import Skills from './components/Skills'
 import Work from './components/Work'
+import { initSmoothScroll } from './lib/scroll'
 
 export default function App() {
+  useEffect(() => {
+    const cleanup = initSmoothScroll()
+    return () => cleanup?.()
+  }, [])
+
   return (
     <MotionConfig reducedMotion="user">
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
+      <div className="bg-spruce text-bone">
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
 
-      <SiteHeader />
+        <Header />
 
-      <main id="main">
-        <Hero />
-        <Ticker />
-        <About />
-        <Capabilities />
-        <Work />
-        <Experience />
-        <div className="bg-ink text-paper">
+        <main id="main">
+          <Hero />
+          <Work />
+          <About />
+          <Skills />
+          <Experience />
           <Contact />
-          <Footer />
-        </div>
-      </main>
+        </main>
+
+        <Footer />
+      </div>
     </MotionConfig>
   )
 }

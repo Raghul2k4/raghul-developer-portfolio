@@ -1,115 +1,193 @@
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { useRef } from 'react'
-import { profile } from '../data/profile'
+import { motion, useReducedMotion } from 'framer-motion'
+import { ArrowDown, ArrowUpRight, Download } from 'lucide-react'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { profile } from '../data/content'
 import { EASE } from '../lib/motion'
-import Asterisk from './Asterisk'
+import { scrollToId } from '../lib/scroll'
+import RetrievalField from './RetrievalField'
 
-const meta = [
-  { label: 'Based in', value: 'Nazareth, Tamil Nadu', sub: 'India — UTC+5:30 IST' },
-  { label: 'Focus', value: 'LLMs · RAG · FastAPI', sub: 'Retrieval-first AI' },
-  { label: 'Currently', value: 'AI Developer Intern', sub: profile.current.company },
-  { label: 'Status', value: 'Open to opportunities', sub: 'B.E. CSE — Class of 2026' },
-]
+function MaskLine({
+  children,
+  delay = 0,
+  reduce,
+}: {
+  children: ReactNode
+  delay?: number
+  reduce: boolean | null
+}) {
+  return (
+    <span className="block overflow-hidden pb-[0.18em] -mb-[0.12em]">
+      <motion.span
+        className="block will-change-transform"
+        initial={reduce ? false : { y: '108%' }}
+        animate={{ y: '0%' }}
+        transition={{ duration: 0.95, delay, ease: EASE }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  )
+}
 
 export default function Hero() {
-  const ref = useRef<HTMLElement | null>(null)
   const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start start', 'end start'],
+  const ctaRef = useRef<HTMLAnchorElement | null>(null)
+
+  // Magnetic pull on desktop pointers only; rests under reduced motion.
+  useEffect(() => {
+    const el = ctaRef.current
+    if (reduce || !el || !window.matchMedia('(pointer: fine)').matches) return
+    const strength = 10
+    const onMove = (e: MouseEvent) => {
+      const r = el.getBoundingClientRect()
+      const x = ((e.clientX - r.left) / r.width - 0.5) * strength
+      const y = ((e.clientY - r.top) / r.height - 0.5) * strength
+      el.style.transform = `translate(${x}px, ${y}px)`
+    }
+    const onLeave = () => {
+      el.style.transform = ''
+    }
+    el.addEventListener('mousemove', onMove)
+    el.addEventListener('mouseleave', onLeave)
+    return () => {
+      el.removeEventListener('mousemove', onMove)
+      el.removeEventListener('mouseleave', onLeave)
+    }
+  }, [reduce])
+
+  const fade = (delay: number) => ({
+    initial: reduce ? undefined : { opacity: 0, y: 18 },
+    animate: reduce ? undefined : { opacity: 1, y: 0 },
+    transition: { duration: 0.8, delay, ease: EASE },
   })
 
-  const rotate = useTransform(scrollYProgress, [0, 1], [0, 360])
-  const y = useTransform(scrollYProgress, [0, 1], [0, 110])
-
   return (
-    <section
-      id="top"
-      ref={ref}
-      className="relative flex min-h-svh flex-col justify-end overflow-hidden pt-[calc(66px+clamp(24px,5vh,64px))]"
-    >
-      <div className="mx-auto w-full max-w-[1680px] px-gutter">
+    <section id="top" className="relative flex min-h-svh flex-col justify-end overflow-hidden">
+      <RetrievalField />
+
+      <div className="relative z-10 mx-auto w-full max-w-[1560px] px-gutter pt-[120px] pb-10">
         <motion.div
-          style={reduce ? undefined : { y }}
-          className="flex flex-wrap items-baseline justify-between gap-x-7 gap-y-2 pb-5"
+          className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pb-6"
+          {...fade(0.05)}
         >
-          <p className="flex items-center gap-2 font-mono text-[0.68rem] tracking-[0.1em] text-accent uppercase">
-            <i className="h-[7px] w-[7px] animate-blink rounded-full bg-accent" />
-            Open to opportunities — 2026
+          <p className="flex items-center gap-2.5 text-[0.85rem] font-semibold text-bone/80">
+            <span className="h-2 w-2 animate-pulse-dot rounded-full bg-signal" aria-hidden="true" />
+            {profile.availability}
           </p>
-          <p className="hidden font-mono text-[0.68rem] tracking-[0.1em] text-ink/45 uppercase max-sm:hidden">
-            Nazareth, Tamil Nadu — 8.97° N, 77.80° E
+          <p className="font-mono text-[0.7rem] tracking-wide text-bone/70 uppercase">
+            {profile.current.title} @ {profile.current.company}
           </p>
         </motion.div>
 
-        <h1 aria-label="Rakul R">
-          <span className="mask">
-            <motion.span
-              className="inline-block will-change-transform"
-              initial={reduce ? undefined : { y: '112%' }}
-              animate={reduce ? undefined : { y: '0%' }}
-              transition={{ duration: 1.05, delay: 0.15, ease: EASE }}
-            >
-              <span className="flex items-start font-expanded text-[clamp(3.6rem,14.2vw,13.8rem)] leading-[0.84] font-extrabold tracking-[-0.02em] uppercase">
-                Rakul R
-                <motion.span
-                  aria-hidden="true"
-                  className="mt-[0.1em] ml-[0.05em] w-[0.4em] flex-none text-accent"
-                  style={reduce ? undefined : { rotate }}
-                >
-                  <Asterisk className="w-full" />
-                </motion.span>
-              </span>
-            </motion.span>
+        <h1 className="font-display text-[clamp(3.2rem,10vw,9.25rem)] leading-[1.0] font-medium tracking-[-0.015em]">
+          <span className="sr-only">Rakul R — AI Developer. </span>
+          <span aria-hidden="true">
+            <MaskLine delay={0.12} reduce={reduce}>
+              Rakul&nbsp;R<span className="text-signal">.</span>
+            </MaskLine>
+            <MaskLine delay={0.26} reduce={reduce}>
+              <em className="font-light text-signal italic">AI Developer</em>
+            </MaskLine>
           </span>
         </h1>
 
-        <div className="flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3 pt-6 pb-9 md:pb-12">
+        <div className="grid items-end gap-8 pt-8 md:grid-cols-12">
           <motion.p
-            className="max-w-[24ch] text-[clamp(1.35rem,2.9vw,2.6rem)] leading-[1.12] font-medium tracking-[-0.02em]"
-            initial={reduce ? undefined : { opacity: 0, y: 18 }}
-            animate={reduce ? undefined : { opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.55, ease: EASE }}
+            className="max-w-[54ch] text-[1.05rem] leading-[1.7] text-bone/75 md:col-span-6"
+            {...fade(0.55)}
           >
-            Building intelligent systems that answer from{' '}
-            <em className="font-serif text-[1.08em] text-accent italic">evidence</em>, not memory.
-          </motion.p>
-
-          <motion.p
-            className="max-w-[44ch] text-[0.96rem] leading-[1.65] text-ink/65"
-            initial={reduce ? undefined : { opacity: 0, y: 18 }}
-            animate={reduce ? undefined : { opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.7, ease: EASE }}
-          >
-            AI developer working across LLM integration, retrieval-augmented generation, FastAPI
-            backends and real-time product engineering. Currently interning at{' '}
+            {profile.summary} Based in {profile.locationShort}, currently interning at{' '}
             {profile.current.company}.
           </motion.p>
+
+          <motion.div
+            className="flex flex-wrap items-center gap-3 md:col-span-6 md:justify-self-end"
+            {...fade(0.68)}
+          >
+            <a
+              ref={ctaRef}
+              href="#work"
+              onClick={(e) => {
+                e.preventDefault()
+                scrollToId('work')
+              }}
+              className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-signal px-7 text-[0.95rem] font-bold text-spruce transition-[background-color] duration-300 hover:bg-bone"
+            >
+              View my work
+              <ArrowDown size={16} strokeWidth={2.4} aria-hidden="true" />
+            </a>
+            <a
+              href="#contact"
+              onClick={(e) => {
+                e.preventDefault()
+                scrollToId('contact')
+              }}
+              className="inline-flex min-h-[52px] items-center gap-2 rounded-full border border-bone/35 px-7 text-[0.95rem] font-bold text-bone transition-colors duration-300 hover:border-signal hover:text-signal"
+            >
+              Contact me
+              <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
+            </a>
+          </motion.div>
         </div>
 
-        <motion.dl
-          className="grid grid-cols-1 gap-y-4 border-t border-ink/15 pt-5 pb-7 md:grid-cols-4"
-          initial={reduce ? undefined : { opacity: 0, y: 16 }}
-          animate={reduce ? undefined : { opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.85, ease: EASE }}
+        <motion.div
+          className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-bone/15 pt-6 pb-2"
+          {...fade(0.82)}
         >
-          {meta.map((cell, i) => (
-            <div
-              key={cell.label}
-              className={`md:border-l md:border-ink/15 md:pl-5 ${i === 0 ? 'md:border-l-0 md:pl-0' : ''} ${i > 1 ? 'max-md:border-l-0' : ''}`}
+          <span className="text-[0.85rem] text-bone/60">
+            Nazareth, Tamil Nadu, India — UTC+5:30
+          </span>
+          <span className="text-[0.85rem] font-semibold text-bone/80">LLMs · RAG · FastAPI</span>
+          <a
+            href={profile.resumeHref}
+            download="Rakul-R-Resume.pdf"
+            className="draw-link inline-flex min-h-[44px] items-center gap-2 text-[0.9rem] font-bold text-bone"
+          >
+            <Download size={15} strokeWidth={2.2} aria-hidden="true" />
+            Résumé (PDF)
+          </a>
+          <span className="ml-auto flex items-center gap-2 md:gap-3">
+            <a
+              href={`mailto:${profile.email}`}
+              aria-label={`Email Rakul R at ${profile.email}`}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-bone/25 px-4 text-[0.82rem] font-semibold transition-colors hover:border-signal hover:text-signal"
             >
-              <dt className="mb-2 font-mono text-[0.62rem] tracking-[0.1em] text-ink/45 uppercase">
-                {cell.label}
-              </dt>
-              <dd className="text-[0.94rem] leading-snug font-medium">
-                {cell.value}
-                <span className="block font-mono text-[0.62rem] font-normal text-ink/45">
-                  {cell.sub}
-                </span>
-              </dd>
-            </div>
-          ))}
-        </motion.dl>
+              Email
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+            {profile.github && (
+              <a
+                href={profile.github}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Rakul R on GitHub"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-bone/25 px-4 text-[0.82rem] font-semibold transition-colors hover:border-signal hover:text-signal"
+              >
+                GitHub
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            )}
+            {profile.linkedin && (
+              <a
+                href={profile.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Rakul R on LinkedIn"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-bone/25 px-4 text-[0.82rem] font-semibold transition-colors hover:border-signal hover:text-signal"
+              >
+                LinkedIn
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            )}
+            <a
+              href={`tel:${profile.phoneHref}`}
+              aria-label={`Call Rakul R at ${profile.phoneDisplay}`}
+              className="inline-flex min-h-[44px] items-center rounded-full border border-bone/25 px-4 font-mono text-[0.78rem] transition-colors hover:border-signal hover:text-signal"
+            >
+              {profile.phoneDisplay}
+            </a>
+          </span>
+        </motion.div>
       </div>
     </section>
   )

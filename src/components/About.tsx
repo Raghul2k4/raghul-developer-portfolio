@@ -1,91 +1,97 @@
-import Reveal from './Reveal'
+import { motion, useReducedMotion } from 'framer-motion'
+import { aboutPrinciples, githubSnapshot, profile } from '../data/content'
+import { EASE } from '../lib/motion'
 import SectionHead from './SectionHead'
 
 const facts = [
-  { value: '26', label: 'Public repositories' },
+  { value: String(githubSnapshot.repositories), label: 'Public repositories' },
   { value: '02', label: 'Software internships' },
-  { value: "'26", label: 'B.E. CSE graduate' },
-]
-
-const principles = [
-  {
-    title: 'Evidence over vibes',
-    body: 'A model that answers from retrieved records beats one that answers from memory. Retrieval first, generation second.',
-  },
-  {
-    title: 'Ship the boring parts well',
-    body: 'Auth, APIs, schemas, deploys. Reliability is a feature — the demo only counts if it survives real usage.',
-  },
-  {
-    title: 'Learn in public',
-    body: 'Twenty-six public repositories, from RAG bots to Flutter apps. Every project is a rep, every rep compounds.',
-  },
+  { value: "'26", label: 'B.E. CSE — expected' },
 ]
 
 export default function About() {
+  const reduce = useReducedMotion()
+  const reveal = (delay = 0) => ({
+    initial: reduce ? undefined : { opacity: 0, y: 22 },
+    whileInView: reduce ? undefined : { opacity: 1, y: 0 },
+    viewport: { once: true, margin: '-10% 0px -10% 0px' },
+    transition: { duration: 0.75, delay, ease: EASE },
+  })
+
   return (
-    <section id="about" className="border-t border-ink/15 pb-[clamp(64px,9vw,130px)]">
-      <SectionHead index="01" hint="Who I am" title="About" />
+    <section id="about" className="pb-[clamp(72px,9vw,130px)]">
+      <SectionHead
+        index="02"
+        title={
+          <>
+            About <em className="font-light text-signal italic">Rakul</em>
+          </>
+        }
+        lede={profile.location}
+      />
 
-      <div className="mx-auto grid w-full max-w-[1680px] grid-cols-1 gap-12 px-gutter pt-2 lg:grid-cols-12 lg:gap-16">
+      <div className="mx-auto grid w-full max-w-[1560px] grid-cols-1 gap-12 px-gutter pt-10 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-7">
-          <Reveal>
-            <p className="max-w-[26ch] text-[clamp(1.5rem,2.7vw,2.5rem)] leading-[1.28] font-medium tracking-[-0.015em] text-balance">
-              I build AI products where the model is one part — the retrieval, the backend and the
-              interface decide whether answers are{' '}
-              <em className="font-serif text-[1.1em] text-accent italic">actually good</em>.
+          <motion.p
+            className="max-w-[28ch] font-display text-[clamp(1.7rem,3vw,2.7rem)] leading-[1.22] font-medium text-balance"
+            {...reveal()}
+          >
+            I build AI products where the model is one part — the retrieval, the backend and the
+            interface decide whether answers are{' '}
+            <em className="font-light text-signal italic">actually good</em>.
+          </motion.p>
+
+          <motion.div
+            className="mt-9 max-w-[58ch] leading-[1.75] text-bone/70"
+            {...reveal(0.08)}
+          >
+            <p>
+              I&rsquo;m Rakul (raghul2k4) — an AI developer in Nazareth, Tamil Nadu. My work sits
+              where large language models meet real systems: database-connected retrieval workflows,
+              FastAPI services, prompt design and LLM evaluation.
             </p>
-          </Reveal>
+            <p className="mt-4">
+              Currently an AI Developer Intern at Entrans Technologies. Previously built REST
+              integrations and web features at Feathers Software &amp; Technology, and shipped
+              freelance sites for local businesses along the way.
+            </p>
+          </motion.div>
 
-          <Reveal delay={0.08}>
-            <div className="mt-9 max-w-[58ch] leading-[1.75] text-ink/65">
-              <p>
-                I'm Rakul — an AI developer from Nazareth, Tamil Nadu. My work sits where large
-                language models meet real systems: database-connected retrieval workflows, FastAPI
-                services, prompt design and LLM evaluation.
-              </p>
-              <p className="mt-3.5">
-                Currently an AI Developer Intern at Entrans Technologies. Previously built REST
-                integrations and web features at Feathers Software & Technology, and shipped
-                freelance sites for local businesses along the way.
-              </p>
-            </div>
-          </Reveal>
-
-          <Reveal delay={0.12}>
-            <div className="mt-12 grid grid-cols-1 gap-px border border-ink/15 bg-ink/15 sm:grid-cols-3">
-              {facts.map((fact) => (
-                <div key={fact.label} className="bg-paper p-5 md:p-6">
-                  <strong className="block font-expanded text-[clamp(1.9rem,3.4vw,3rem)] leading-none font-extrabold tracking-[-0.02em]">
-                    {fact.value}
-                  </strong>
-                  <span className="mt-3 block font-mono text-[0.62rem] tracking-[0.1em] text-ink/50 uppercase">
-                    {fact.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </Reveal>
+          <motion.dl
+            className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-md border border-bone/16 bg-bone/16 sm:grid-cols-3"
+            {...reveal(0.12)}
+          >
+            {facts.map((fact) => (
+              <div key={fact.label} className="bg-pine p-6">
+                <dd className="font-display text-[clamp(2rem,3.4vw,3rem)] leading-none font-medium">
+                  {fact.value}
+                </dd>
+                <dt className="pt-3 text-[0.78rem] font-bold tracking-wide text-bone/70 uppercase">
+                  {fact.label}
+                </dt>
+              </div>
+            ))}
+          </motion.dl>
         </div>
 
-        <Reveal delay={0.1} className="lg:col-span-5">
-          <ul className="border-t border-ink/15">
-            {principles.map((principle, i) => (
-              <li
-                key={principle.title}
-                className="grid gap-2 border-b border-ink/15 py-5 transition-[padding] duration-300 ease-expo hover:pl-3"
-              >
-                <h3 className="flex items-baseline gap-3 text-[1.06rem] font-semibold tracking-[-0.01em]">
-                  <span className="font-mono text-[0.62rem] font-normal text-accent">
+        <motion.div className="lg:col-span-5" {...reveal(0.1)}>
+          <h3 className="pb-4 text-[0.8rem] font-bold tracking-wide text-bone/70 uppercase">
+            How I work
+          </h3>
+          <ol className="border-t border-bone/15">
+            {aboutPrinciples.map((p, i) => (
+              <li key={p.title} className="border-b border-bone/15 py-5">
+                <h4 className="flex items-baseline gap-3 text-[1.05rem] font-bold">
+                  <span className="font-mono text-[0.72rem] font-medium text-signal">
                     0{i + 1}
                   </span>
-                  {principle.title}
-                </h3>
-                <p className="text-[0.9rem] leading-relaxed text-ink/65">{principle.body}</p>
+                  {p.title}
+                </h4>
+                <p className="pt-1.5 pl-8 text-[0.92rem] leading-relaxed text-bone/65">{p.body}</p>
               </li>
             ))}
-          </ul>
-        </Reveal>
+          </ol>
+        </motion.div>
       </div>
     </section>
   )
