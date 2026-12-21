@@ -1,11 +1,12 @@
 # Rakul R (raghul2k4) — AI Developer in Nazareth, Tamil Nadu
 
-> Portfolio of Rakul R (online handle: raghul2k4), an AI developer based in Nazareth, Tamil Nadu, India, building retrieval-augmented (RAG) systems, FastAPI backends and real-time applications. Currently AI Developer Intern at Entrans Technologies.
+> Portfolio of Rakul R (online handle: raghul2k4), a freelance AI and web developer based in Nazareth, Tamil Nadu, India, building retrieval-augmented (RAG) systems, FastAPI backends, real-time applications and business websites for local and remote clients. Currently AI Developer Intern at Entrans Technologies.
 
 ## About
 
 - Name: Rakul R (raghul2k4)
-- Role: AI Developer / AI Developer Intern at Entrans Technologies
+- Role: Freelance AI & Web Developer in Nazareth / AI Developer Intern at Entrans Technologies
+- Services: Freelance web development, AI/RAG systems, FastAPI backend development, real-time applications — for businesses in Nazareth, Tamil Nadu and remote clients
 - Location: Nazareth, Tamil Nadu, India
 - Skills: Python, FastAPI, LLM integration, RAG, prompt design, JavaScript, React.js, Socket.IO, JWT authentication, MongoDB, Git, GitHub, Postman
 - Education: B.E. Computer Science and Engineering, Satyam College of Engineering and Technology (Anna University), 2022–2026 (expected)

@@ -17,8 +17,8 @@ export default function Footer() {
               Rakul&nbsp;R<span className="text-signal">.</span>
             </p>
             <p className="pt-2 max-w-[34ch] text-[0.88rem] leading-relaxed text-bone/60">
-              {profile.role} in Nazareth, Tamil Nadu — retrieval-augmented systems, FastAPI
-              backends and real-time applications.
+              Freelance {profile.role} in Nazareth, Tamil Nadu — retrieval-augmented systems,
+              FastAPI backends and real-time applications.
             </p>
           </div>
 

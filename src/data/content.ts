@@ -15,7 +15,7 @@ export const profile = {
   resumeHref: '/resume.pdf',
   /** Verbatim hero summary from the previous site's profile data. */
   summary:
-    "I'm Rakul R, an AI Developer building applications with LLMs, retrieval systems, backend engineering, and intelligent automation.",
+    "I'm Rakul R, a freelance AI & web developer in Nazareth building applications with LLMs, retrieval systems, backend engineering, and intelligent automation.",
   current: {
     title: 'AI Developer Intern',
     company: 'Entrans Technologies',
