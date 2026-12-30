@@ -1,7 +1,9 @@
 /**
  * Single source of truth for all portfolio content.
- * Every fact here is traced to PORTFOLIO-CONTENT.md (resume, my_works.txt,
- * or the previous site's data files). Nothing is invented.
+ * Project selection (Dec 2026 redesign): curated from the 42 public repos at
+ * github.com/Raghul2k4 — only repos with a substantive README/architecture or
+ * a live deployment are shown. Descriptions below paraphrase each repo's own
+ * README; tutorial clones, empty repos and private repos are excluded.
  */
 
 export const profile = {
@@ -13,7 +15,6 @@ export const profile = {
   phoneDisplay: '+91 9514431620',
   phoneHref: '+919514431620',
   resumeHref: '/resume.pdf',
-  /** Verbatim hero summary from the previous site's profile data. */
   summary:
     "I'm Rakul R, a freelance AI & web developer in Nazareth building applications with LLMs, retrieval systems, backend engineering, and intelligent automation.",
   current: {
@@ -23,9 +24,7 @@ export const profile = {
     duration: '5 months',
   },
   availability: 'Open to opportunities — 2026',
-  // PLACEHOLDER: no verified GitHub/LinkedIn URL exists in the repo yet.
-  // Set real URLs here and the header/hero/footer will render them.
-  github: null as string | null,
+  github: 'https://github.com/Raghul2k4',
   linkedin: null as string | null,
 } as const
 
@@ -37,14 +36,26 @@ export const navItems = [
   { id: 'contact', label: 'Contact' },
 ] as const
 
-export type ProjectCategory = 'ai' | 'realtime' | 'web'
+export type ProjectCategory = 'ai' | 'saas' | 'mobile' | 'web'
+
+export type ProjectVisualKind =
+  | 'agents'
+  | 'rag'
+  | 'analytics'
+  | 'desktop'
+  | 'gym'
+  | 'chat'
+  | 'mobile-attend'
+  | 'mobile-needs'
+  | 'venue'
+  | 'hotel'
 
 export type Project = {
   id: string
   name: string
   category: ProjectCategory
   categoryLabel: string
-  visual: 'pipeline' | 'chat' | 'p2p' | 'crm' | 'venue' | 'hotel'
+  visual: ProjectVisualKind
   tagline: string
   problem: string
   built: string
@@ -54,42 +65,124 @@ export type Project = {
   note?: string
 }
 
+const gh = (repo: string) => `https://github.com/Raghul2k4/${repo}`
+
 export const featuredProject: Project = {
-  id: 'rag',
-  name: 'Database Question-Answering Bot',
+  id: 'multi-agent-command-center',
+  name: 'Multi-Agent Command Center',
   category: 'ai',
-  categoryLabel: 'AI Engineering · Featured',
-  visual: 'pipeline',
-  tagline: 'Retrieval-augmented answers over stored records',
+  categoryLabel: 'AI Engineering — Featured',
+  visual: 'agents',
+  tagline: 'One chief agent plans, specialists propose, nothing ships unreviewed',
   problem:
-    'Questions asked about stored data were being answered from whatever the model remembered, which produced responses that read well but were not tied to the records.',
+    'A single agent asked to do everything at once drops steps, skips review, and acts before anyone checks its work. Long jobs need planning, parallel specialists, and a hard gate before anything is written.',
   built:
-    'A question-answering workflow that retrieves relevant records from a database, passes them to an LLM as context, and returns an answer built from that evidence — served through a FastAPI backend.',
+    'A local-first multi-agent engine: one Chief agent plans the work, dispatches it to specialist worker agents, reviews every proposal, and synthesizes the final answer. Slices 1–9 are implemented and verified — an async Chief/worker engine with dependency-aware scheduling, validated JSON contracts on every model call, a FastAPI surface for runs and event replay, provider adapters for OpenRouter and Kilo behind one protocol, and governance where only the commit service writes, only after approvals are recorded.',
   approach: [
-    'A question reaches a FastAPI endpoint and is cleaned up before retrieval.',
-    'Relevant records are pulled from the database and assembled into a context block.',
-    'The context and the question are sent to the LLM together, so the answer is generated from the retrieved evidence.',
-    'Llama 3.1 8B was evaluated alongside other models on answer quality and response speed.',
+    'The Chief breaks a goal into dependent tasks and dispatches them to specialist workers under bounded concurrency.',
+    'Workers return proposals under validated output contracts — one bounded repair round if the shape is wrong.',
+    'The Chief reviews each proposal: accept, request a revision, or reject. Workers propose; only the commit service writes.',
+    'A versioned event bus streams every run, so the whole decision trail can be replayed and audited.',
   ],
-  stack: ['Python', 'FastAPI', 'Database retrieval', 'Llama 3.1 8B', 'Prompt design'],
-  links: [],
-  note: 'No public demo or repository is linked for this project.',
+  stack: ['Python', 'FastAPI', 'Async agent engine', 'OpenRouter', 'JSON contracts', 'Event bus'],
+  links: [{ label: 'Source on GitHub', href: gh('multi-agent-command-center') }],
+  note: 'Runs locally by design — the full engine, living plan and audit trail are in the repo.',
 }
 
-export const ragPipeline = [
-  { label: 'User query', detail: 'A question about stored records' },
-  { label: 'Retrieval', detail: 'Relevant records pulled from the database' },
-  { label: 'Context', detail: 'Evidence assembled into a prompt block' },
-  { label: 'LLM', detail: 'Answered with the retrieved evidence in hand' },
-  { label: 'Answer', detail: 'Built from records — not from memory' },
+export const featuredPipeline = [
+  { label: 'Chief plans', detail: 'Goal broken into dependent tasks' },
+  { label: 'Workers dispatched', detail: 'Specialists run in parallel' },
+  { label: 'Proposals returned', detail: 'Validated JSON, one repair round' },
+  { label: 'Chief reviews', detail: 'Accept, revise, or reject' },
+  { label: 'Answer synthesized', detail: 'Only approved work is written' },
 ] as const
+
+/** Back-compat alias used by older imports. */
+export const ragPipeline = featuredPipeline
 
 export const projects: Project[] = [
   {
+    id: 'rag-chatbot',
+    name: 'RAG Chatbot',
+    category: 'ai',
+    categoryLabel: 'AI — Retrieval',
+    visual: 'rag',
+    tagline: 'Answers only from your documents',
+    problem:
+      'Chatbots happily answer from memory and hallucinate with confidence. If the answer is not in your documents, it should not be invented.',
+    built:
+      'Upload PDFs or paste text, then ask questions that are answered only from those documents. Text is split into overlapping token windows, embedded, and stored in a persisted ChromaDB vector store; the top-K chunks are retrieved and streamed back through an OpenAI-compatible LLM endpoint.',
+    approach: [
+      'Chunking with overlapping tiktoken windows so no answer falls between two splits.',
+      'Embeddings run fully offline (all-MiniLM via ONNX) — no PyTorch required.',
+      'Persisted vector store, so uploaded knowledge survives restarts.',
+    ],
+    stack: ['Python', 'Streamlit', 'ChromaDB', 'Embeddings', 'OpenRouter LLM'],
+    links: [{ label: 'Source on GitHub', href: gh('rag-chatbot') }],
+  },
+  {
+    id: 'ai-customer-assist',
+    name: 'AI Customer Assist',
+    category: 'ai',
+    categoryLabel: 'AI — Customer Intelligence',
+    visual: 'analytics',
+    tagline: 'Analytics, lead priority and an AI assistant in one dashboard',
+    problem:
+      'Customer records sit in a database while the useful questions — who matters most, what changed, why — go unanswered until someone exports a spreadsheet.',
+    built:
+      'An AI-powered customer intelligence platform: a FastAPI backend reads MongoDB records and serves a React dashboard with customer analytics, lead prioritization, and an AI assistant that answers business questions using only the relevant customer data. The architecture is modular, so new sources can be added as services without rewriting analytics or AI logic.',
+    approach: [
+      'MongoDB is the data layer today; Salesforce and HubSpot are planned as drop-in services.',
+      'FastAPI + Pydantic keeps the API predictable for the dashboard to consume.',
+      'The assistant is scoped to retrieved customer data, not general knowledge.',
+    ],
+    stack: ['FastAPI', 'React', 'MongoDB', 'Recharts', 'LLM API'],
+    links: [{ label: 'Source on GitHub', href: gh('ai-customer-assist') }],
+  },
+  {
+    id: 'personal-agent',
+    name: 'Personal Agent',
+    category: 'ai',
+    categoryLabel: 'AI — Desktop Companion',
+    visual: 'desktop',
+    tagline: 'A permission-controlled AI operator for Windows',
+    problem:
+      'A helpful agent that can touch files, tools and calendars also needs brakes: explicit permissions, memory it can explain, and a way to stop it.',
+    built:
+      'A Windows-first desktop AI companion at its final roadmap slice: a LangGraph agent with permission-controlled tools, memory, MCP integrations, voice, calendar and automations, a Flutter mobile companion, and a Windows installer that bundles the Python runtime. The native shell is Tauri.',
+    approach: [
+      'Tools are permission-controlled — the agent asks before it acts.',
+      'Memory and automations live alongside a mobile companion app.',
+      'Ships as a real installer with the runtime bundled, not just a repo to clone.',
+    ],
+    stack: ['LangGraph', 'Python', 'Tauri', 'Flutter', 'MCP', 'Voice'],
+    links: [{ label: 'Source on GitHub', href: gh('personal-agent') }],
+  },
+  {
+    id: 'gymflow-saas',
+    name: 'GymFlow SaaS',
+    category: 'saas',
+    categoryLabel: 'SaaS Platform',
+    visual: 'gym',
+    tagline: 'One backend, five apps, strict per-gym isolation',
+    problem:
+      'A gym platform serves the platform owner, gym admins, staff and members at once — and every record must stay inside its own gym. One leaked row is a breach, not a bug.',
+    built:
+      'A multi-tenant Gym Management SaaS: one Node/Express backend serves five client apps (super-admin web, admin web, admin mobile, customer web, customer mobile) with every record scoped by gymId. Includes the full gym lifecycle (register → approval → active), argon2 + JWT auth with a single-session rule, signed-QR attendance validated server-side, and Razorpay payments.',
+    approach: [
+      'Tenant isolation by construction: queries are scoped by gymId everywhere.',
+      'Roles are enforced server-side — superAdmin, admin, customer.',
+      'Security baked in: Helmet, CORS, rate-limited login, Zod validation.',
+    ],
+    stack: ['Node.js', 'Express 5', 'MongoDB', 'React 19', 'React Native', 'Razorpay'],
+    links: [{ label: 'Source on GitHub', href: gh('gymflow-saas') }],
+    note: 'v1.0 — runs end-to-end locally; no public demo is linked yet.',
+  },
+  {
     id: 'chatify',
     name: 'Chatify',
-    category: 'realtime',
-    categoryLabel: 'Real-time application',
+    category: 'saas',
+    categoryLabel: 'Real-Time Product',
     visual: 'chat',
     tagline: 'Live messaging with authenticated identities',
     problem:
@@ -106,56 +199,54 @@ export const projects: Project[] = [
       {
         label: 'Open live demo',
         href: 'https://chatify-buy5.onrender.com',
-        note: 'Hosted on a free tier — the instance sleeps and can take a moment to wake.',
+        note: 'Free-tier Render instance — it sleeps and may take a moment to wake.',
       },
+      { label: 'Source on GitHub', href: gh('chatify') },
     ],
   },
   {
-    id: 'p2p',
-    name: 'P2P Media Platform',
-    category: 'realtime',
-    categoryLabel: 'Peer-to-peer systems',
-    visual: 'p2p',
-    tagline: 'Direct media transfer with blockchain-based identity',
+    id: 'attendly',
+    name: 'Attendly',
+    category: 'mobile',
+    categoryLabel: 'Mobile — Flutter + Supabase',
+    visual: 'mobile-attend',
+    tagline: 'Premium attendance tracking for small business teams',
     problem:
-      'Sending media through a central store adds a host in the middle of a transfer that could happen between two people, and the receiver still needs to trust who sent it.',
+      'Small teams track attendance in notebooks and spreadsheets. Owners need proof of who was where; employees need a punch-in that takes two seconds.',
     built:
-      'A peer-to-peer media-sharing platform with blockchain-based user authentication and frontend upload and download workflows.',
+      'A Flutter Android app over Supabase (Postgres + Auth + Row Level Security) with an owner app and an employee app in one build. Owners configure workplaces and geofences; employees punch in with the app button or by scanning the workplace QR — every punch is validated server-side for membership, geofence, state, idempotency and rate limits. The free plan (15 employees) is enforced in Postgres, not in the UI.',
     approach: [
-      'Blockchain-based authentication establishes the identity of each participant.',
-      'Media upload and download run through the frontend workflow rather than a shared drive.',
-      'Peers connect directly for the transfer itself.',
+      'Row Level Security in Postgres is the real access control, not hidden buttons.',
+      'Geofence and QR methods are both validated on the server before a punch counts.',
+      'Riverpod + GoRouter keep one build serving both owner and employee apps.',
     ],
-    stack: ['JavaScript', 'Peer-to-peer transfer', 'Blockchain-based auth', 'Upload / download flows'],
-    links: [],
-    note: 'Scoped as an exploration of peer transfer and identity — not presented as a fully decentralised, encrypted, or trustless system.',
+    stack: ['Flutter', 'Dart', 'Supabase', 'PostgreSQL', 'Riverpod', 'GoRouter'],
+    links: [{ label: 'Source on GitHub', href: gh('attendly') }],
   },
   {
-    id: 'crm',
-    name: 'CRM Automation with AI',
-    category: 'ai',
-    categoryLabel: 'AI automation',
-    visual: 'crm',
-    tagline: 'A model step inside a repetitive workflow',
+    id: 'needs',
+    name: 'NEEDS — Community Platform',
+    category: 'mobile',
+    categoryLabel: 'Mobile — Flutter + Firebase',
+    visual: 'mobile-needs',
+    tagline: 'Ask for help nearby. No money changes hands.',
     problem:
-      'CRM workflows are full of repeated steps: something arrives, a record has to be understood, and then a follow-up action has to happen.',
+      'Asking for something you need temporarily can feel embarrassing, and helping usually means spending money. A campus or neighbourhood still needs a way to lend, share and offer skills.',
     built:
-      'An automation flow that takes a trigger, processes the incoming data, applies an AI step, and moves the workflow forward with an action.',
+      'A community-first Flutter app built for one campus or neighbourhood at a time: people post what they need temporarily — a shirt for tomorrow, a book, a tool, a ride — and neighbours offer to lend, give, share a space, or offer a skill. The loop is Ask → Discover → Offer → Connect → Complete, with in-app chat and reputation on both sides. The first milestone is 100 fulfilled requests, not 10,000 users.',
     approach: [
-      'A trigger starts the flow when a new item arrives.',
-      'The item is prepared and processed into a useful shape.',
-      'An LLM step interprets the content and decides the next move.',
-      'The resulting action is applied back to the workflow.',
+      'No buying, no selling: pure mutual assistance, money never enters the flow.',
+      'Discovery through a community feed and a nearby map.',
+      'Reputation earned on both sides when a request is fulfilled.',
     ],
-    stack: ['Python', 'LLM integration', 'Workflow automation', 'API integration'],
-    links: [],
-    note: 'No public deployment is available for this project.',
+    stack: ['Flutter', 'Dart', 'Firebase', 'Maps', 'In-app chat'],
+    links: [{ label: 'Source on GitHub', href: gh('needs') }],
   },
   {
     id: 'jdgrandhall',
     name: 'JD Grand Hall',
     category: 'web',
-    categoryLabel: 'Freelance · Website',
+    categoryLabel: 'Freelance — Website',
     visual: 'venue',
     tagline: 'A luxury venue site for a marriage hall in Nazareth',
     problem:
@@ -174,7 +265,7 @@ export const projects: Project[] = [
     id: 'saraswathi',
     name: 'Sri Saraswathi Hotel',
     category: 'web',
-    categoryLabel: 'Freelance · Website',
+    categoryLabel: 'Freelance — Website',
     visual: 'hotel',
     tagline: 'A menu-first site for a local restaurant',
     problem:
@@ -194,7 +285,8 @@ export const projects: Project[] = [
 export const categoryFilters = [
   { id: 'all', label: 'All work' },
   { id: 'ai', label: 'AI systems' },
-  { id: 'realtime', label: 'Real-time & P2P' },
+  { id: 'saas', label: 'SaaS & real-time' },
+  { id: 'mobile', label: 'Mobile apps' },
   { id: 'web', label: 'Websites' },
 ] as const
 
@@ -208,14 +300,14 @@ export type SkillGroup = {
 export const skillGroups: SkillGroup[] = [
   {
     id: 'ai',
-    title: 'AI & LLM Engineering',
-    description: 'Getting a model to answer from evidence instead of memory.',
+    title: 'AI & Agent Systems',
+    description: 'Getting models to answer from evidence — and agents to act under review.',
     skills: [
-      'Generative AI fundamentals',
       'LLM integration',
-      'RAG concepts',
+      'RAG & vector search',
+      'Multi-agent orchestration',
       'Prompt design',
-      'LLM question answering',
+      'LangGraph agents',
       'AI workflow automation',
     ],
   },
@@ -224,25 +316,31 @@ export const skillGroups: SkillGroup[] = [
     title: 'Backend & APIs',
     description: 'Services that are predictable to call and easy to debug.',
     skills: [
-      'FastAPI',
+      'FastAPI (Python)',
+      'Node.js / Express',
       'REST API development',
-      'Database integration',
       'JWT authentication',
       'Real-time communication',
-      'Frontend / backend integration',
+      'Supabase & Firebase',
     ],
   },
   {
     id: 'frontend',
-    title: 'Programming & Frontend',
+    title: 'Frontend',
     description: 'Interfaces built on top of the systems they expose.',
-    skills: ['Python', 'JavaScript', 'React.js'],
+    skills: ['React 19', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'Framer Motion', 'GSAP'],
+  },
+  {
+    id: 'mobile',
+    title: 'Mobile Apps',
+    description: 'One codebase, real devices, server-validated actions.',
+    skills: ['Flutter & Dart', 'React Native (Expo)', 'Riverpod', 'GoRouter', 'Maps & QR'],
   },
   {
     id: 'tools',
     title: 'Databases & Developer Tools',
     description: 'The everyday layer: storage, versioning, requests, review.',
-    skills: ['MongoDB', 'Git', 'GitHub', 'VS Code', 'Postman'],
+    skills: ['PostgreSQL', 'MongoDB', 'Git & GitHub', 'VS Code', 'Postman'],
   },
 ]
 
@@ -292,12 +390,11 @@ export const certification = {
 
 export const languages = ['Tamil (Native)', 'English (Fluent)'] as const
 
-/** Supplied GitHub figures (my_works.txt, Oct 2026) — shown as a snapshot, not live data. */
+/** Verified live via the GitHub API on 30 Dec 2026 (42 public of 44 repos). */
 export const githubSnapshot = {
-  repositories: 26,
-  stars: 1,
-  languages: ['Dart', 'JavaScript', 'Python', 'HTML'],
-  captured: 'GitHub profile snapshot, Oct 2026',
+  repositories: 42,
+  languages: ['JavaScript', 'Dart', 'Python', 'TypeScript'],
+  captured: 'GitHub snapshot, Dec 2026',
 } as const
 
 export const aboutPrinciples = [
@@ -311,6 +408,6 @@ export const aboutPrinciples = [
   },
   {
     title: 'Learn in public',
-    body: 'Twenty-six public repositories, from RAG bots to Flutter apps. Every project is a rep, every rep compounds.',
+    body: 'Forty-two public repositories — multi-agent engines to Flutter apps. Every project is a rep, every rep compounds.',
   },
 ] as const
