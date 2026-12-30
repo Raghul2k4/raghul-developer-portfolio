@@ -1,6 +1,8 @@
 import { ArrowUpRight, Check, Copy, Download, Send } from 'lucide-react'
+import { GithubIcon } from './icons'
 import { useState, type FormEvent } from 'react'
 import { profile } from '../data/content'
+import Magnetic from './Magnetic'
 import SectionHead from './SectionHead'
 
 type Fields = { name: string; email: string; subject: string; message: string }
@@ -119,6 +121,7 @@ export default function Contact() {
             Let&rsquo;s build something <em className="font-light text-signal italic">real</em>
           </>
         }
+        word="Contact"
         lede="Have a product idea, a RAG pipeline that needs grounding, or a role where an AI developer who ships would help? My inbox is open."
       />
 
@@ -159,6 +162,21 @@ export default function Contact() {
           </div>
 
           <ul className="mt-10 border-t border-bone/15 text-[0.95rem]">
+            {profile.github && (
+              <li className="flex min-h-[44px] items-center justify-between gap-4 border-b border-bone/15 py-4">
+                <span className="font-bold text-bone/70">GitHub</span>
+                <a
+                  href={profile.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Rakul R on GitHub — 42 public repositories"
+                  className="draw-link inline-flex items-center gap-2 font-semibold"
+                >
+                  <GithubIcon size={16} className="text-signal" />
+                  @Raghul2k4
+                </a>
+              </li>
+            )}
             <li className="flex min-h-[44px] items-center justify-between gap-4 border-b border-bone/15 py-4">
               <span className="font-bold text-bone/70">Phone</span>
               <a href={`tel:${profile.phoneHref}`} className="draw-link font-semibold">
@@ -187,13 +205,15 @@ export default function Contact() {
           {field('message', 'Message', 'Tell me about the project, role, or question…', 5)}
 
           <div>
-            <button
-              type="submit"
-              className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-signal px-7 text-[0.95rem] font-bold text-spruce transition-[transform,background-color] duration-300 ease-out-expo hover:-translate-y-0.5 hover:bg-bone active:translate-y-0"
-            >
-              <Send size={15} strokeWidth={2.2} aria-hidden="true" />
-              Send via email
-            </button>
+            <Magnetic strength={8}>
+              <button
+                type="submit"
+                className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-signal px-7 text-[0.95rem] font-bold text-spruce transition-[background-color] duration-300 hover:bg-bone"
+              >
+                <Send size={15} strokeWidth={2.2} aria-hidden="true" />
+                Send via email
+              </button>
+            </Magnetic>
             <p className="pt-3 text-[0.8rem] text-bone/70">
               Opens your email app with the message addressed to {profile.email} — nothing is
               stored or tracked by this site.

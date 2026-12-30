@@ -1,31 +1,89 @@
-import { motion, useReducedMotion } from 'framer-motion'
+import {
+  motion,
+  useInView,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { projects } from '../data/content'
 import { aboutPrinciples, githubSnapshot, profile } from '../data/content'
 import { EASE } from '../lib/motion'
 import SectionHead from './SectionHead'
 
 const facts = [
-  { value: String(githubSnapshot.repositories), label: 'Public repositories' },
-  { value: '02', label: 'Software internships' },
-  { value: "'26", label: 'B.E. CSE — expected' },
+  { value: githubSnapshot.repositories, label: 'Public repositories', suffix: '' },
+  { value: projects.length + 1, label: 'Selected builds shown', suffix: '' },
+  { value: 2, label: 'Software internships', suffix: '' },
+  { value: 26, label: "B.E. CSE — graduating '26", suffix: '' },
 ]
 
 const services = [
   {
-    title: 'Web development',
-    body: 'Business websites for local shops, venues and startups — like JD Grand Hall and Sri Saraswathi Hotel, built fast and mobile-first.',
+    title: 'AI agents & RAG systems',
+    body: 'Multi-agent workflows and chatbots grounded in your own records — like the Multi-Agent Command Center and the RAG Chatbot.',
   },
   {
-    title: 'AI & RAG systems',
-    body: 'Chatbots and question-answering over your own records, grounded in retrieved evidence instead of made-up answers.',
+    title: 'SaaS & backend platforms',
+    body: 'Multi-tenant products with auth, payments and dashboards — FastAPI or Node/Express, like GymFlow SaaS and AI Customer Assist.',
   },
   {
-    title: 'API & backend development',
-    body: 'FastAPI services with authentication and clean database integration — the boring parts, shipped well.',
+    title: 'Mobile apps (Flutter)',
+    body: 'Android apps with server-validated actions — geofenced attendance in Attendly, community help in NEEDS.',
   },
   {
-    title: 'Real-time applications',
-    body: 'Live messaging and presence with Socket.IO — like Chatify, where updates reach everyone instantly.',
+    title: 'Business websites',
+    body: 'Fast, mobile-first sites for local businesses — like JD Grand Hall and Sri Saraswathi Hotel in Nazareth.',
   },
+]
+
+/** Counts up to `target` the first time it scrolls into view. */
+function CountUp({ target, reduce }: { target: number; reduce: boolean | null }) {
+  const ref = useRef<HTMLSpanElement | null>(null)
+  const inView = useInView(ref, { once: true, margin: '-15% 0px -15% 0px' })
+  const [n, setN] = useState(reduce ? target : 0)
+  useEffect(() => {
+    if (!inView || reduce) return
+    const start = performance.now()
+    let raf = 0
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 1300)
+      setN(Math.round(target * (1 - Math.pow(1 - t, 3))))
+      if (t < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [inView, reduce, target])
+  return <span ref={ref}>{n}</span>
+}
+
+/** One word of the statement; its opacity is scrubbed by scroll progress. */
+function Word({
+  progress,
+  range,
+  children,
+  accent,
+}: {
+  progress: MotionValue<number>
+  range: [number, number]
+  children: string
+  accent?: boolean
+}) {
+  const opacity = useTransform(progress, range, [0.16, 1])
+  return (
+    <motion.span style={{ opacity }} className={accent ? 'font-light text-signal italic' : undefined}>
+      {children}{' '}
+    </motion.span>
+  )
+}
+
+const STATEMENT: { text: string; accent?: boolean }[] = [
+  { text: 'I' }, { text: 'build' }, { text: 'AI' }, { text: 'products' }, { text: 'where' },
+  { text: 'the' }, { text: 'model' }, { text: 'is' }, { text: 'one' }, { text: 'part' },
+  { text: '—' }, { text: 'the' }, { text: 'retrieval,' }, { text: 'the' }, { text: 'backend' },
+  { text: 'and' }, { text: 'the' }, { text: 'interface' }, { text: 'decide' }, { text: 'whether' },
+  { text: 'answers' }, { text: 'are' }, { text: 'actually', accent: true }, { text: 'good.', accent: true },
 ]
 
 export default function About() {
@@ -37,6 +95,12 @@ export default function About() {
     transition: { duration: 0.75, delay, ease: EASE },
   })
 
+  const statementRef = useRef<HTMLParagraphElement | null>(null)
+  const { scrollYProgress } = useScroll({
+    target: statementRef,
+    offset: ['start 0.85', 'end 0.45'],
+  })
+
   return (
     <section id="about" className="pb-[clamp(72px,9vw,130px)]">
       <SectionHead
@@ -46,19 +110,29 @@ export default function About() {
             About <em className="font-light text-signal italic">Rakul</em>
           </>
         }
+        word="About"
         lede={profile.location}
       />
 
       <div className="mx-auto grid w-full max-w-[1560px] grid-cols-1 gap-12 px-gutter pt-10 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-7">
-          <motion.p
+          <p
+            ref={statementRef}
             className="max-w-[28ch] font-display text-[clamp(1.7rem,3vw,2.7rem)] leading-[1.22] font-medium text-balance"
-            {...reveal()}
           >
-            I build AI products where the model is one part — the retrieval, the backend and the
-            interface decide whether answers are{' '}
-            <em className="font-light text-signal italic">actually good</em>.
-          </motion.p>
+            {reduce
+              ? 'I build AI products where the model is one part — the retrieval, the backend and the interface decide whether answers are actually good.'
+              : STATEMENT.map((w, i) => (
+                  <Word
+                    key={i}
+                    progress={scrollYProgress}
+                    range={[i / STATEMENT.length, (i + 1) / STATEMENT.length]}
+                    accent={w.accent}
+                  >
+                    {w.text}
+                  </Word>
+                ))}
+          </p>
 
           <motion.div
             className="mt-9 max-w-[58ch] leading-[1.75] text-bone/70"
@@ -77,13 +151,14 @@ export default function About() {
           </motion.div>
 
           <motion.dl
-            className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-md border border-bone/16 bg-bone/16 sm:grid-cols-3"
+            className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-bone/16 bg-bone/16 lg:grid-cols-4"
             {...reveal(0.12)}
           >
             {facts.map((fact) => (
               <div key={fact.label} className="bg-pine p-6">
                 <dd className="font-display text-[clamp(2rem,3.4vw,3rem)] leading-none font-medium">
-                  {fact.value}
+                  <CountUp target={fact.value} reduce={reduce} />
+                  {fact.suffix}
                 </dd>
                 <dt className="pt-3 text-[0.78rem] font-bold tracking-wide text-bone/70 uppercase">
                   {fact.label}

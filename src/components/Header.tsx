@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useScroll } from 'framer-motion'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { GithubIcon } from './icons'
 import { useEffect, useState } from 'react'
 import { navItems, profile } from '../data/content'
 import { EASE } from '../lib/motion'
@@ -97,6 +98,18 @@ export default function Header() {
             <span className="hidden font-mono text-[0.7rem] tracking-wide text-bone/70 uppercase xl:inline">
               IST {time}
             </span>
+
+            {profile.github && (
+              <a
+                href={profile.github}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Rakul R on GitHub"
+                className="hidden h-11 w-11 items-center justify-center rounded-full border border-bone/25 text-bone/80 transition-colors duration-300 hover:border-signal hover:text-signal sm:inline-flex"
+              >
+                <GithubIcon size={18} />
+              </a>
+            )}
 
             <a
               href={`mailto:${profile.email}`}

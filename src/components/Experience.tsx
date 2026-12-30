@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react'
+import { motion, useReducedMotion, useScroll } from 'framer-motion'
+import { useRef, type ReactNode } from 'react'
+import { EASE } from '../lib/motion'
 import {
   certification,
   education,
@@ -29,6 +31,13 @@ function AsideCard({
 }
 
 export default function Experience() {
+  const reduce = useReducedMotion()
+  const listRef = useRef<HTMLUListElement | null>(null)
+  const { scrollYProgress } = useScroll({
+    target: listRef,
+    offset: ['start 0.75', 'end 0.55'],
+  })
+
   return (
     <section id="experience" className="pb-[clamp(72px,9vw,130px)]">
       <SectionHead
@@ -38,16 +47,34 @@ export default function Experience() {
             Experience <em className="font-light text-signal italic">&amp; education</em>
           </>
         }
+        word="Journey"
         lede="Where I've worked and studied"
       />
 
       <div className="mx-auto grid w-full max-w-[1560px] grid-cols-1 gap-12 px-gutter pt-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16">
-        <ul className="border-t border-bone/15">
+        <ul ref={listRef} className="relative border-t border-bone/15 pl-8 md:pl-10">
+          <div className="absolute top-0 bottom-0 left-3 w-px bg-bone/12" aria-hidden="true">
+            <motion.div
+              className="h-full w-full origin-top bg-signal"
+              style={reduce ? { scaleY: 1 } : { scaleY: scrollYProgress }}
+              aria-hidden="true"
+            />
+          </div>
           {experiences.map((entry) => (
-            <li
+            <motion.li
               key={entry.id}
-              className="grid gap-3 border-b border-bone/15 py-8 md:grid-cols-[130px_minmax(0,1fr)_auto] md:items-baseline md:gap-8"
+              initial={reduce ? undefined : { opacity: 0, y: 18 }}
+              whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-10% 0px -10% 0px' }}
+              transition={{ duration: 0.65, ease: EASE }}
+              className="relative grid gap-3 border-b border-bone/15 py-8 md:grid-cols-[130px_minmax(0,1fr)_auto] md:items-baseline md:gap-8"
             >
+              <span
+                className={`absolute top-[42px] -left-[26px] h-[13px] w-[13px] rounded-full border-2 md:-left-[34px] ${
+                  entry.current ? 'border-signal bg-signal' : 'border-bone/50 bg-spruce'
+                }`}
+                aria-hidden="true"
+              />
               <span className="font-mono text-[0.75rem] text-bone/70">
                 {entry.period ?? 'Internship'}
               </span>
@@ -85,7 +112,7 @@ export default function Experience() {
                 )}
                 {entry.badge}
               </span>
-            </li>
+            </motion.li>
           ))}
         </ul>
 
@@ -120,13 +147,11 @@ export default function Experience() {
             </ul>
           </AsideCard>
 
-          <AsideCard label="GitHub snapshot" note="Oct 2026">
+          <AsideCard label="GitHub snapshot" note="Dec 2026">
             <p className="font-display text-[2.6rem] leading-none font-medium">
               {githubSnapshot.repositories}
             </p>
-            <p className="pt-1.5 text-[0.9rem] text-bone/70">
-              public repositories, all open source · {githubSnapshot.stars} star
-            </p>
+            <p className="pt-1.5 text-[0.9rem] text-bone/70">public repositories, all open source</p>
             <p className="mt-4 border-t border-bone/15 pt-3 font-mono text-[0.7rem] tracking-wide text-bone/70 uppercase">
               {githubSnapshot.languages.join(' · ')}
             </p>
