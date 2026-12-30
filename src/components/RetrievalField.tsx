@@ -39,7 +39,8 @@ export default function RetrievalField() {
         camera.position.set(0, 0, 62)
 
         // Embedding points, denser toward the right where the field lives.
-        const COUNT = 850
+        // Fewer on small screens so mobile GPUs stay comfortable.
+        const COUNT = window.innerWidth < 768 ? 420 : 850
         const positions = new Float32Array(COUNT * 3)
         const colors = new Float32Array(COUNT * 3)
         const bone = new THREE.Color('#ede8da')
@@ -100,6 +101,38 @@ export default function RetrievalField() {
         links.frustumCulled = false
         scene.add(links)
 
+        // Constellation mesh: precomputed neighbour pairs (the cloud rotates
+        // as one group, so pairs stay valid). Faint bone web under the
+        // brighter pointer-to-point query links above.
+        const pairPositions: number[] = []
+        const probe = new THREE.Vector3()
+        const other = new THREE.Vector3()
+        for (let i = 0; i < COUNT && pairPositions.length < 240 * 6; i++) {
+          probe.fromArray(positions, i * 3)
+          for (let j = i + 1; j < COUNT && pairPositions.length < 240 * 6; j++) {
+            other.fromArray(positions, j * 3)
+            if (probe.distanceTo(other) < 7.5) {
+              pairPositions.push(probe.x, probe.y, probe.z, other.x, other.y, other.z)
+            }
+          }
+        }
+        const meshGeometry = new THREE.BufferGeometry()
+        meshGeometry.setAttribute(
+          'position',
+          new THREE.BufferAttribute(new Float32Array(pairPositions), 3),
+        )
+        const mesh = new THREE.LineSegments(
+          meshGeometry,
+          new THREE.LineBasicMaterial({
+            color: new THREE.Color('#ede8da'),
+            transparent: true,
+            opacity: 0.1,
+            depthWrite: false,
+          }),
+        )
+        mesh.frustumCulled = false
+        scene.add(mesh)
+
         const pointer = new THREE.Vector2(10, 10) // parked off-field until first move
         const pointerTarget = new THREE.Vector2(10, 10)
         const hasPointer = { value: false }
@@ -143,6 +176,8 @@ export default function RetrievalField() {
           pointer.lerp(pointerTarget, 0.08)
           points.rotation.z += 0.0004
           points.rotation.y += (pointer.x * 0.06 - points.rotation.y) * 0.03
+          mesh.rotation.copy(points.rotation)
+          mesh.position.y = points.position.y = Math.sin(performance.now() * 0.0004) * 0.7
           updateLinks()
           renderer.render(scene, camera)
         }
@@ -182,9 +217,11 @@ export default function RetrievalField() {
           window.removeEventListener('resize', onResize)
           geometry.dispose()
           linkGeometry.dispose()
+          meshGeometry.dispose()
           sprite.dispose()
           ;(points.material as Material).dispose()
           ;(links.material as Material).dispose()
+          ;(mesh.material as Material).dispose()
           renderer.dispose()
           renderer.domElement.remove()
         }

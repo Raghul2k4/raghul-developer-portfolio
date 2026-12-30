@@ -1,26 +1,30 @@
-import { motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowDown, ArrowUpRight, Download } from 'lucide-react'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { GithubIcon } from './icons'
+import { useEffect, useState, type ReactNode } from 'react'
 import { profile } from '../data/content'
 import { EASE } from '../lib/motion'
 import { scrollToId } from '../lib/scroll'
+import Magnetic from './Magnetic'
 import RetrievalField from './RetrievalField'
 
 function MaskLine({
   children,
   delay = 0,
   reduce,
+  active,
 }: {
   children: ReactNode
   delay?: number
   reduce: boolean | null
+  active: boolean
 }) {
   return (
     <span className="block overflow-hidden pb-[0.18em] -mb-[0.12em]">
       <motion.span
         className="block will-change-transform"
         initial={reduce ? false : { y: '108%' }}
-        animate={{ y: '0%' }}
+        animate={reduce || active ? { y: '0%' } : { y: '108%' }}
         transition={{ duration: 0.95, delay, ease: EASE }}
       >
         {children}
@@ -29,35 +33,54 @@ function MaskLine({
   )
 }
 
-export default function Hero() {
-  const reduce = useReducedMotion()
-  const ctaRef = useRef<HTMLAnchorElement | null>(null)
+const ROTATING = [
+  'multi-agent systems',
+  'RAG chatbots',
+  'FastAPI backends',
+  'Flutter apps',
+  'real-time products',
+] as const
 
-  // Magnetic pull on desktop pointers only; rests under reduced motion.
+/** Cycles what he's currently building — rests under reduced motion. */
+function RotatingBuild({ reduce }: { reduce: boolean | null }) {
+  const [i, setI] = useState(0)
   useEffect(() => {
-    const el = ctaRef.current
-    if (reduce || !el || !window.matchMedia('(pointer: fine)').matches) return
-    const strength = 10
-    const onMove = (e: MouseEvent) => {
-      const r = el.getBoundingClientRect()
-      const x = ((e.clientX - r.left) / r.width - 0.5) * strength
-      const y = ((e.clientY - r.top) / r.height - 0.5) * strength
-      el.style.transform = `translate(${x}px, ${y}px)`
-    }
-    const onLeave = () => {
-      el.style.transform = ''
-    }
-    el.addEventListener('mousemove', onMove)
-    el.addEventListener('mouseleave', onLeave)
-    return () => {
-      el.removeEventListener('mousemove', onMove)
-      el.removeEventListener('mouseleave', onLeave)
-    }
+    if (reduce) return
+    const id = setInterval(() => setI((v) => (v + 1) % ROTATING.length), 2400)
+    return () => clearInterval(id)
   }, [reduce])
+  return (
+    <span className="inline-flex flex-wrap items-baseline gap-x-2 font-mono text-[0.82rem] text-bone/70">
+      <span className="text-signal">&gt;_</span> currently_building:
+      {reduce ? (
+        <span className="font-semibold text-bone">{ROTATING[0]}</span>
+      ) : (
+        <span className="relative inline-block min-h-[1.4em] overflow-hidden font-semibold text-bone">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={i}
+              initial={{ y: '110%', opacity: 0 }}
+              animate={{ y: '0%', opacity: 1 }}
+              exit={{ y: '-110%', opacity: 0 }}
+              transition={{ duration: 0.45, ease: EASE }}
+              className="inline-block"
+            >
+              {ROTATING[i]}
+            </motion.span>
+          </AnimatePresence>
+          <span className="animate-caret ml-0.5 inline-block h-[1em] w-[2px] translate-y-[0.15em] bg-signal" aria-hidden="true" />
+        </span>
+      )}
+    </span>
+  )
+}
+
+export default function Hero({ ready = true }: { ready?: boolean }) {
+  const reduce = useReducedMotion()
 
   const fade = (delay: number) => ({
-    initial: reduce ? undefined : { opacity: 0, y: 18 },
-    animate: reduce ? undefined : { opacity: 1, y: 0 },
+    initial: reduce ? undefined : ready ? { opacity: 0, y: 18 } : { opacity: 0, y: 18 },
+    animate: reduce ? undefined : ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 },
     transition: { duration: 0.8, delay, ease: EASE },
   })
 
@@ -82,10 +105,10 @@ export default function Hero() {
         <h1 className="font-display text-[clamp(3.2rem,10vw,9.25rem)] leading-[1.0] font-medium tracking-[-0.015em]">
           <span className="sr-only">Rakul R — AI Developer. </span>
           <span aria-hidden="true">
-            <MaskLine delay={0.12} reduce={reduce}>
+            <MaskLine delay={0.12} reduce={reduce} active={ready}>
               Rakul&nbsp;R<span className="text-signal">.</span>
             </MaskLine>
-            <MaskLine delay={0.26} reduce={reduce}>
+            <MaskLine delay={0.26} reduce={reduce} active={ready}>
               <em className="font-light text-signal italic">AI Developer</em>
             </MaskLine>
           </span>
@@ -98,35 +121,41 @@ export default function Hero() {
           >
             {profile.summary} Based in {profile.locationShort}, currently interning at{' '}
             {profile.current.company}.
+            <span className="mt-4 block">
+              <RotatingBuild reduce={reduce} />
+            </span>
           </motion.p>
 
           <motion.div
             className="flex flex-wrap items-center gap-3 md:col-span-6 md:justify-self-end"
             {...fade(0.68)}
           >
-            <a
-              ref={ctaRef}
-              href="#work"
-              onClick={(e) => {
-                e.preventDefault()
-                scrollToId('work')
-              }}
-              className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-signal px-7 text-[0.95rem] font-bold text-spruce transition-[background-color] duration-300 hover:bg-bone"
-            >
-              View my work
-              <ArrowDown size={16} strokeWidth={2.4} aria-hidden="true" />
-            </a>
-            <a
-              href="#contact"
-              onClick={(e) => {
-                e.preventDefault()
-                scrollToId('contact')
-              }}
-              className="inline-flex min-h-[52px] items-center gap-2 rounded-full border border-bone/35 px-7 text-[0.95rem] font-bold text-bone transition-colors duration-300 hover:border-signal hover:text-signal"
-            >
-              Contact me
-              <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
-            </a>
+            <Magnetic>
+              <a
+                href="#work"
+                onClick={(e) => {
+                  e.preventDefault()
+                  scrollToId('work')
+                }}
+                className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-signal px-7 text-[0.95rem] font-bold text-spruce transition-[background-color] duration-300 hover:bg-bone"
+              >
+                View my work
+                <ArrowDown size={16} strokeWidth={2.4} aria-hidden="true" />
+              </a>
+            </Magnetic>
+            <Magnetic>
+              <a
+                href="#contact"
+                onClick={(e) => {
+                  e.preventDefault()
+                  scrollToId('contact')
+                }}
+                className="inline-flex min-h-[52px] items-center gap-2 rounded-full border border-bone/35 px-7 text-[0.95rem] font-bold text-bone transition-colors duration-300 hover:border-signal hover:text-signal"
+              >
+                Contact me
+                <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
+              </a>
+            </Magnetic>
           </motion.div>
         </div>
 
@@ -163,6 +192,7 @@ export default function Hero() {
                 aria-label="Rakul R on GitHub"
                 className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-bone/25 px-4 text-[0.82rem] font-semibold transition-colors hover:border-signal hover:text-signal"
               >
+                <GithubIcon size={14} />
                 GitHub
                 <ArrowUpRight size={14} aria-hidden="true" />
               </a>
